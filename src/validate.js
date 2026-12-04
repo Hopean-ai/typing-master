@@ -2,6 +2,7 @@
 // The client can't be trusted, so this rejects impossible values.
 
 const DURATIONS = [15, 30, 60];
+const SOURCES = ['common', 'weak', 'custom'];
 
 export function validateResult(body) {
   if (!body || typeof body !== 'object') return fail('body must be an object');
@@ -35,7 +36,36 @@ export function validateResult(body) {
 
   if (nums.wpm > nums.rawWpm + 0.1) return fail('wpm cannot exceed rawWpm');
 
-  return { ok: true, value: { mode, durationSec, ...nums } };
+  const source = body.source ?? 'common';
+  if (!SOURCES.includes(source)) return fail(`source must be one of ${SOURCES.join(', ')}`);
+
+  let keyStats = null;
+  if (body.keyStats != null) {
+    const checked = validateKeyStats(body.keyStats, maxKeys);
+    if (!checked.ok) return checked;
+    keyStats = checked.value;
+  }
+
+  return { ok: true, value: { mode, source, durationSec, ...nums, keyStats } };
+}
+
+/** {"a": [hits, misses], ...} with single-character keys. */
+function validateKeyStats(stats, maxKeys) {
+  if (typeof stats !== 'object' || Array.isArray(stats)) return fail('keyStats must be an object');
+  const entries = Object.entries(stats);
+  if (entries.length > 120) return fail('keyStats has too many keys');
+  const out = {};
+  for (const [key, pair] of entries) {
+    if ([...key].length !== 1) return fail('keyStats keys must be single characters');
+    if (
+      !Array.isArray(pair) || pair.length !== 2 ||
+      !pair.every((n) => Number.isInteger(n) && n >= 0 && n <= maxKeys)
+    ) {
+      return fail('keyStats values must be [hits, misses]');
+    }
+    out[key] = [pair[0], pair[1]];
+  }
+  return { ok: true, value: out };
 }
 
 function fail(error) {

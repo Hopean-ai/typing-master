@@ -13,6 +13,8 @@ export class TypingTest {
     this.index = 0;
     this.correctKeystrokes = 0;
     this.incorrectKeystrokes = 0;
+    // Per expected key: [hits, misses]. Drives targeted practice.
+    this.keyStats = {};
     this.startTime = null;
     this.endTime = null;
   }
@@ -51,8 +53,14 @@ export class TypingTest {
     if (this.finished) return;
     this.start(now);
     const pos = this.currentTyped.length;
-    if (this.currentWord[pos] === char) this.correctKeystrokes++;
+    const expected = this.currentWord[pos];
+    if (expected === char) this.correctKeystrokes++;
     else this.incorrectKeystrokes++;
+    if (expected !== undefined) {
+      const key = expected.toLowerCase();
+      const s = (this.keyStats[key] ??= [0, 0]);
+      s[expected === char ? 0 : 1]++;
+    }
     this.typed[this.index] += char;
   }
 
@@ -152,6 +160,7 @@ export class TypingTest {
       incorrectKeystrokes: s.incorrectKeystrokes,
       correctWords: s.correctWords,
       incorrectWords: s.incorrectWords,
+      keyStats: structuredClone(this.keyStats),
       completedAt: new Date().toISOString(),
     };
   }

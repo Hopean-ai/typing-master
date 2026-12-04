@@ -4,6 +4,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "typing-master",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./public"
   },
@@ -11,7 +13,8 @@
     {
       "binding": "DB",
       "database_name": "typing-master",
-      "database_id": "2a9086c3-d394-4979-903b-99f47be3763f"
+      "database_id": "2a9086c3-d394-4979-903b-99f47be3763f",
+      "migrations_dir": "migrations"
     }
   ]
 }

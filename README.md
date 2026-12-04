@@ -39,3 +39,24 @@ The site is served by a Cloudflare Worker with static assets (see `wrangler.json
 ## License
 
 MIT
+
+## API and database
+
+`src/worker.js` handles `/api/*`; everything else comes from `public/`. Results are stored in a Cloudflare D1 database (binding `DB`, schema in `migrations/`).
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/health` | Up check, and whether the database is connected |
+| `GET /api/me` | The signed-in user, or `null` |
+| `POST /api/results` | Save a finished test (signed in only) |
+| `GET /api/results?limit=50` | Your recent results, newest first |
+| `GET /api/stats` | Best and average WPM and accuracy per test length |
+
+To try the API locally with a fake signed-in user:
+
+```sh
+npm install
+echo DEV_AUTH=1 > .dev.vars        # local only, never set in production
+npx wrangler d1 migrations apply typing-master --local
+npx wrangler dev
+```

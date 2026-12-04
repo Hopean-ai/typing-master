@@ -1,10 +1,20 @@
 {
   // Cloudflare Worker that serves the static site in ./public.
-  // Sign-in and the D1 database (binding "DB") are added in a later step.
+  // D1 database "typing-master" is bound as DB for sign-in and saved history.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "typing-master",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./public"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "typing-master",
+      "database_id": "2a9086c3-d394-4979-903b-99f47be3763f",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

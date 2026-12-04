@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Typing Master</title>
+    <meta name="description" content="Practice touch typing with timed tests that track your speed and accuracy." />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <h1 class="logo">typing<span>master</span></h1>
+    </header>
+
+    <main>
+      <section class="controls" aria-label="Test length">
+        <span class="controls-label">seconds</span>
+        <div class="durations" role="radiogroup">
+          <button type="button" class="duration" data-duration="15" role="radio" aria-checked="false">15</button>
+          <button type="button" class="duration" data-duration="30" role="radio" aria-checked="true">30</button>
+          <button type="button" class="duration" data-duration="60" role="radio" aria-checked="false">60</button>
+        </div>
+      </section>
+
+      <section id="test" class="test" aria-label="Typing test">
+        <div class="live" aria-live="off">
+          <span id="timer" class="timer">30</span>
+          <span id="live-wpm" class="live-stat">0 wpm</span>
+          <span id="live-acc" class="live-stat">100%</span>
+        </div>
+
+        <div id="words-box" class="words-box" tabindex="0">
+          <div id="words" class="words"></div>
+          <div id="focus-hint" class="focus-hint">Click here or press any key to focus</div>
+        </div>
+
+        <input
+          id="input"
+          class="hidden-input"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          aria-label="Type the words shown"
+        />
+      </section>
+
+      <section id="results" class="results" hidden aria-live="polite">
+        <div class="result-main">
+          <div class="stat big"><span class="label">wpm</span><span id="r-wpm" class="value">0</span></div>
+          <div class="stat big"><span class="label">accuracy</span><span id="r-acc" class="value">0%</span></div>
+        </div>
+        <div class="result-detail">
+          <div class="stat"><span class="label">raw wpm</span><span id="r-raw" class="value">0</span></div>
+          <div class="stat"><span class="label">keystrokes</span><span id="r-keys" class="value">0 / 0</span></div>
+          <div class="stat"><span class="label">words</span><span id="r-words" class="value">0 / 0</span></div>
+          <div class="stat"><span class="label">time</span><span id="r-time" class="value">30s</span></div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" id="restart" class="restart">Restart</button>
+        <p class="hint"><kbd>Tab</kbd> then <kbd>Enter</kbd> to restart · <kbd>Esc</kbd> also restarts</p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <a href="https://github.com/Hopean-ai/typing-master">Open source on GitHub</a>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

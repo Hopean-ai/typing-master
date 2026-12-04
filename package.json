@@ -1,0 +1,13 @@
+{
+  "name": "typing-master",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An open-source typing skills training website.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
+  }
+}

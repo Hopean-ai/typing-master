@@ -58,10 +58,16 @@ main {
   max-width: 960px;
   margin: 0 auto;
   padding: 1.5rem 16px 0.5rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
 }
 
 .logo {
   margin: 0;
+  color: var(--text);
+  text-decoration: none;
   font-family: var(--font-mono);
   font-size: 1.4rem;
   font-weight: 600;
@@ -72,10 +78,75 @@ main {
   color: var(--accent);
 }
 
-/* Duration picker */
+/* Nav and sign-in */
+.nav {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.nav a[aria-current="page"],
+.nav a:hover {
+  color: var(--text);
+}
+
+.auth {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.avatar {
+  border-radius: 50%;
+}
+
+.user-login {
+  font-family: var(--font-mono);
+}
+
+.signin {
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 0.35rem 0.8rem;
+}
+
+.signin:hover {
+  border-color: var(--accent);
+}
+
+.link-button {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--text);
+}
+
+.auth-error {
+  color: var(--error);
+}
+
+/* Test settings */
 .controls {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.75rem;
   margin: 1.5rem 0 2.5rem;
   font-family: var(--font-mono);
@@ -83,8 +154,11 @@ main {
   font-size: 0.9rem;
 }
 
-.durations {
+.durations,
+.sources,
+.chart-filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -92,7 +166,8 @@ main {
   padding: 0.2rem;
 }
 
-.duration {
+.duration,
+.source {
   font: inherit;
   color: var(--muted);
   background: none;
@@ -102,9 +177,72 @@ main {
   cursor: pointer;
 }
 
-.duration[aria-checked="true"] {
+.duration[aria-checked="true"],
+.source[aria-checked="true"] {
   color: var(--bg);
   background: var(--accent);
+}
+
+.practice-note {
+  margin: -1.5rem 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.custom-dialog {
+  width: min(640px, calc(100vw - 32px));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 1.25rem;
+}
+
+.custom-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.custom-dialog label {
+  display: block;
+  margin-bottom: 0.6rem;
+}
+
+.custom-dialog textarea {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem;
+  resize: vertical;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.restart.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.save-status {
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  min-height: 1.2em;
+}
+
+.save-status a,
+.history-message a,
+.muted a {
+  color: var(--accent);
 }
 
 /* Live stats */
@@ -313,6 +451,187 @@ kbd {
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--surface);
+}
+
+/* History page */
+.history h2 {
+  font-size: 1.05rem;
+  margin: 2.25rem 0 0.9rem;
+}
+
+.history-message {
+  margin-top: 2rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  font-family: var(--font-mono);
+}
+
+.stat-card-title {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.stat-card-best {
+  margin: 0.35rem 0 0.6rem;
+}
+
+.stat-card-best .value {
+  font-size: 2.2rem;
+  color: var(--accent);
+}
+
+.stat-card-best .label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.stat-card-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  padding: 0.15rem 0;
+}
+
+.chart-filters {
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  width: fit-content;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.chart {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart .grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.chart .axis {
+  fill: var(--muted);
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+
+.chart .series {
+  fill: none;
+  stroke: var(--untyped);
+  stroke-width: 1.5;
+}
+
+.chart .dot {
+  fill: var(--untyped);
+}
+
+.chart .trend {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 0.4rem;
+}
+
+.legend .key {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.legend .trend-key {
+  background: var(--accent);
+  margin-left: 0.8rem;
+}
+
+.legend .series-key {
+  background: var(--untyped);
+}
+
+.weak-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.weak-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 5.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.weak-key kbd {
+  font-size: 1.4rem;
+  padding: 0.1em 0.5em;
+  color: var(--error);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.results-table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: normal;
+  border-bottom: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+}
+
+.results-table td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
 }
 
 .site-footer {

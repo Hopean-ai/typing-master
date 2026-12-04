@@ -9,18 +9,41 @@
   </head>
   <body>
     <header class="site-header">
-      <h1 class="logo">typing<span>master</span></h1>
+      <a href="/" class="logo">typing<span>master</span></a>
+      <nav class="nav">
+        <a href="/" aria-current="page">Test</a>
+        <a href="/history.html">History</a>
+      </nav>
+      <div id="auth" class="auth"></div>
     </header>
 
     <main>
-      <section class="controls" aria-label="Test length">
-        <span class="controls-label">seconds</span>
-        <div class="durations" role="radiogroup">
+      <section class="controls" aria-label="Test settings">
+        <div class="sources" role="radiogroup" aria-label="Words">
+          <button type="button" class="source" data-source="common" role="radio" aria-checked="true">common words</button>
+          <button type="button" class="source" data-source="weak" role="radio" aria-checked="false">weak keys</button>
+          <button type="button" class="source" data-source="custom" role="radio" aria-checked="false">custom text</button>
+        </div>
+        <div class="durations" role="radiogroup" aria-label="Seconds">
           <button type="button" class="duration" data-duration="15" role="radio" aria-checked="false">15</button>
           <button type="button" class="duration" data-duration="30" role="radio" aria-checked="true">30</button>
           <button type="button" class="duration" data-duration="60" role="radio" aria-checked="false">60</button>
         </div>
+        <span class="controls-label">seconds</span>
       </section>
+
+      <p id="practice-note" class="practice-note" hidden></p>
+
+      <dialog id="custom-dialog" class="custom-dialog">
+        <form method="dialog">
+          <label for="custom-text">Paste any text or code to practice on</label>
+          <textarea id="custom-text" rows="8" spellcheck="false" placeholder="Paste text here"></textarea>
+          <div class="dialog-actions">
+            <button type="submit" value="cancel" class="restart">Cancel</button>
+            <button type="submit" value="save" class="restart primary">Use this text</button>
+          </div>
+        </form>
+      </dialog>
 
       <section id="test" class="test" aria-label="Typing test">
         <div class="live" aria-live="off">
@@ -57,6 +80,7 @@
           <div class="stat"><span class="label">words</span><span id="r-words" class="value">0 / 0</span></div>
           <div class="stat"><span class="label">time</span><span id="r-time" class="value">30s</span></div>
         </div>
+        <p id="save-status" class="save-status"></p>
       </section>
 
       <div class="actions">
@@ -69,6 +93,7 @@
       <a href="https://github.com/Hopean-ai/typing-master">Open source on GitHub</a>
     </footer>
 
+    <script type="module" src="js/session.js"></script>
     <script type="module" src="js/app.js"></script>
   </body>
 </html>

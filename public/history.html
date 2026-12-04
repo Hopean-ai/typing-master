@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>History · Typing Master</title>
+    <meta name="description" content="Your typing test history, best scores and weakest keys." />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a href="/" class="logo">typing<span>master</span></a>
+      <nav class="nav">
+        <a href="/">Test</a>
+        <a href="/history.html" aria-current="page">History</a>
+      </nav>
+      <div id="auth" class="auth"></div>
+    </header>
+
+    <main class="history">
+      <p id="history-message" class="history-message">Loading…</p>
+
+      <div id="history-content" hidden>
+        <section aria-labelledby="best-heading">
+          <h2 id="best-heading">Best and average</h2>
+          <div id="stat-cards" class="stat-cards"></div>
+        </section>
+
+        <section aria-labelledby="chart-heading">
+          <h2 id="chart-heading">Speed over time</h2>
+          <div class="chart-filters" role="radiogroup" aria-label="Test length">
+            <button type="button" class="duration" data-filter="all" role="radio" aria-checked="true">all</button>
+            <button type="button" class="duration" data-filter="15" role="radio" aria-checked="false">15s</button>
+            <button type="button" class="duration" data-filter="30" role="radio" aria-checked="false">30s</button>
+            <button type="button" class="duration" data-filter="60" role="radio" aria-checked="false">60s</button>
+          </div>
+          <div id="chart" class="chart"></div>
+        </section>
+
+        <section aria-labelledby="keys-heading">
+          <h2 id="keys-heading">Keys you miss most</h2>
+          <div id="weak-keys" class="weak-keys"></div>
+          <p class="muted"><a href="/" id="practice-link">Practice these keys</a></p>
+        </section>
+
+        <section aria-labelledby="recent-heading">
+          <h2 id="recent-heading">Recent tests</h2>
+          <div class="table-wrap">
+            <table class="results-table">
+              <thead>
+                <tr><th>When</th><th>Length</th><th>Words</th><th>WPM</th><th>Accuracy</th></tr>
+              </thead>
+              <tbody id="recent"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <a href="https://github.com/Hopean-ai/typing-master">Open source on GitHub</a>
+    </footer>
+
+    <script type="module" src="js/history.js"></script>
+  </body>
+</html>

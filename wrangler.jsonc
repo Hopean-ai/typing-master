@@ -1,5 +1,5 @@
 {
-  // Cloudflare Worker: /api/* runs src/worker.js, everything else is served
+  // Cloudflare Worker: /api/* and /auth/* run src/worker.js, everything else is served
   // from ./public. D1 database "typing-master" is bound as DB.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "typing-master",
@@ -10,7 +10,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/auth/*"]
   },
   "d1_databases": [
     {

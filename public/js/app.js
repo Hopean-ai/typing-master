@@ -1,5 +1,7 @@
 import { TypingTest, randomWords } from './typing-test.js';
 import { COMMON_WORDS } from './words.js';
+import { weakKeys, weakKeyWords, textToWords, mergeKeyStats } from './practice.js';
+import { session } from './session.js';
 
 const WORD_BATCH = 120;
 
@@ -14,6 +16,11 @@ const els = {
   results: document.getElementById('results'),
   restart: document.getElementById('restart'),
   durations: document.querySelectorAll('.duration'),
+  sources: document.querySelectorAll('.source'),
+  practiceNote: document.getElementById('practice-note'),
+  customDialog: document.getElementById('custom-dialog'),
+  customText: document.getElementById('custom-text'),
+  saveStatus: document.getElementById('save-status'),
   r: {
     wpm: document.getElementById('r-wpm'),
     acc: document.getElementById('r-acc'),
@@ -24,35 +31,133 @@ const els = {
   },
 };
 
-let duration = loadDuration();
+// ---------- Saved preferences (this browser only) ----------
+
+function load(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : v;
+  } catch {
+    return fallback;
+  }
+}
+
+function save(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+let duration = [15, 30, 60].includes(Number(load('tm:duration'))) ? Number(load('tm:duration')) : 30;
+let source = ['common', 'weak', 'custom'].includes(load('tm:source')) ? load('tm:source') : 'common';
+let customWords = textToWords(load('tm:customText', ''));
+if (source === 'custom' && customWords.length === 0) source = 'common';
+
 let test;
 let tick = null;
 let renderedCount = 0;
+let customCursor = 0;
+let currentWeak = [];
 
-function loadDuration() {
+function localKeyStats() {
   try {
-    const saved = Number(localStorage.getItem('tm:duration'));
-    if ([15, 30, 60].includes(saved)) return saved;
+    return JSON.parse(load('tm:keyStats', '{}')) || {};
   } catch {
-    /* storage unavailable */
-  }
-  return 30;
-}
-
-function saveDuration(value) {
-  try {
-    localStorage.setItem('tm:duration', String(value));
-  } catch {
-    /* storage unavailable */
+    return {};
   }
 }
+
+// ---------- Where the words come from ----------
+
+function nextWords(count) {
+  if (source === 'weak' && currentWeak.length > 0) {
+    return weakKeyWords(COMMON_WORDS, currentWeak.map((k) => k.key), count);
+  }
+  if (source === 'custom' && customWords.length > 0) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      out.push(customWords[customCursor % customWords.length]);
+      customCursor++;
+    }
+    return out;
+  }
+  return randomWords(COMMON_WORDS, count);
+}
+
+/** Weak keys from your account if signed in, otherwise from this browser. */
+async function loadWeakKeys() {
+  const { user } = await session;
+  if (user) {
+    try {
+      const res = await fetch('/api/weak-keys', { credentials: 'same-origin' });
+      if (res.ok) return (await res.json()).weakKeys;
+    } catch {
+      /* fall back to local */
+    }
+  }
+  return weakKeys(localKeyStats());
+}
+
+function updatePracticeNote() {
+  const note = els.practiceNote;
+  if (source === 'weak') {
+    note.hidden = false;
+    note.textContent = currentWeak.length
+      ? `Drilling the keys you miss most: ${currentWeak.map((k) => k.key).join(' ')}`
+      : 'Not enough data on your weak keys yet. Take a few tests and they will show up here. Using common words for now.';
+  } else if (source === 'custom') {
+    note.hidden = false;
+    note.textContent = `Practicing your own text (${customWords.length} words). `;
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'link-button';
+    edit.textContent = 'Change text';
+    edit.addEventListener('click', openCustomDialog);
+    note.appendChild(edit);
+  } else {
+    note.hidden = true;
+    note.textContent = '';
+  }
+}
+
+async function setSource(next) {
+  source = next;
+  save('tm:source', source);
+  if (source === 'weak') currentWeak = await loadWeakKeys();
+  newTest();
+}
+
+function openCustomDialog() {
+  els.customText.value = load('tm:customText', '');
+  els.customDialog.showModal();
+  els.customText.focus();
+}
+
+els.customDialog.addEventListener('close', () => {
+  if (els.customDialog.returnValue === 'save') {
+    const text = els.customText.value;
+    const words = textToWords(text);
+    if (words.length > 0) {
+      save('tm:customText', text);
+      customWords = words;
+      setSource('custom');
+      return;
+    }
+  }
+  // Cancelled, or nothing pasted: stay on whatever we had.
+  if (source === 'custom' && customWords.length === 0) setSource('common');
+  else newTest();
+});
 
 // ---------- Setup ----------
 
 function newTest() {
   clearInterval(tick);
   tick = null;
-  test = new TypingTest(randomWords(COMMON_WORDS, WORD_BATCH), duration);
+  customCursor = 0;
+  test = new TypingTest(nextWords(WORD_BATCH), duration);
   els.words.innerHTML = '';
   els.words.style.transform = '';
   renderedCount = 0;
@@ -64,6 +169,9 @@ function newTest() {
   els.liveAcc.textContent = '100%';
   els.input.value = '';
   els.durations.forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.duration) === duration)));
+  els.sources.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.source === source)));
+  els.saveStatus.textContent = '';
+  updatePracticeNote();
   renderWord(0);
   focusInput();
 }
@@ -159,6 +267,37 @@ function showResults() {
   els.results.hidden = false;
   els.restart.focus();
   document.dispatchEvent(new CustomEvent('typing-test:complete', { detail: r }));
+  recordResult(r);
+}
+
+async function recordResult(r) {
+  // Always keep key stats in this browser, so weak-key practice works signed out.
+  save('tm:keyStats', JSON.stringify(mergeKeyStats(localKeyStats(), r.keyStats)));
+
+  const { user, authConfigured } = await session;
+  if (!user) {
+    els.saveStatus.textContent = authConfigured ? 'Sign in with GitHub to save your results and see your history.' : '';
+    return;
+  }
+  els.saveStatus.textContent = 'Saving…';
+  try {
+    const res = await fetch('/api/results', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...r, source }),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    els.saveStatus.textContent = '';
+    els.saveStatus.append('Saved to your ');
+    const a = document.createElement('a');
+    a.href = '/history.html';
+    a.textContent = 'history';
+    els.saveStatus.append(a, '.');
+    if (source === 'weak') currentWeak = await loadWeakKeys();
+  } catch {
+    els.saveStatus.textContent = "Couldn't save this result. Check your connection and try another test.";
+  }
 }
 
 // ---------- Timer ----------
@@ -203,7 +342,7 @@ function handleChar(ch) {
   if (test.index !== prevIndex) {
     renderWord(prevIndex);
     if (test.words.length - test.index < 40) {
-      test.addWords(randomWords(COMMON_WORDS, WORD_BATCH));
+      test.addWords(nextWords(WORD_BATCH));
       appendWordEls();
     }
     scrollToCurrent();
@@ -266,6 +405,7 @@ els.wordsBox.addEventListener('click', focusInput);
 
 // Any printable key typed while unfocused goes to the test.
 document.addEventListener('keydown', (e) => {
+  if (els.customDialog.open) return;
   if (document.activeElement === els.input || els.test.hidden) return;
   if (e.key === 'Escape') {
     e.preventDefault();
@@ -280,7 +420,7 @@ document.addEventListener('keydown', (e) => {
 
 // From the results screen, Escape starts a new test.
 document.addEventListener('keydown', (e) => {
-  if (els.test.hidden && e.key === 'Escape') {
+  if (els.test.hidden && e.key === 'Escape' && !els.customDialog.open) {
     e.preventDefault();
     newTest();
   }
@@ -291,11 +431,25 @@ els.restart.addEventListener('click', newTest);
 els.durations.forEach((btn) =>
   btn.addEventListener('click', () => {
     duration = Number(btn.dataset.duration);
-    saveDuration(duration);
+    save('tm:duration', String(duration));
     newTest();
+  }),
+);
+
+els.sources.forEach((btn) =>
+  btn.addEventListener('click', () => {
+    if (btn.dataset.source === 'custom') openCustomDialog();
+    else setSource(btn.dataset.source);
   }),
 );
 
 window.addEventListener('resize', () => scrollToCurrent());
 
-newTest();
+if (source === 'weak') {
+  loadWeakKeys().then((keys) => {
+    currentWeak = keys;
+    newTest();
+  });
+} else {
+  newTest();
+}
